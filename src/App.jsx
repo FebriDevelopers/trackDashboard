@@ -41,7 +41,7 @@ function App() {
       <header className="header">
         <h1>Dashboard Keuangan</h1>
         <div className="actions">
-          <button onClick={() => exportToJSON(transactions)}>
+          <button className="secondary" onClick={() => exportToJSON(transactions)}>
             Export JSON
           </button>
         </div>

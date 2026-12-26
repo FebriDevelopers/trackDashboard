@@ -37,7 +37,7 @@ export function getMonthlyData(transactions) {
   };
 }
 
-export function getCategoryData(transactions) {
+export function getCategoryData(transactions, limit = 8) {
   const map = new Map();
   transactions.forEach((t) => {
     const key = t.description || 'Lainnya';
@@ -45,11 +45,25 @@ export function getCategoryData(transactions) {
     current[t.type] += t.amount;
     map.set(key, current);
   });
+
   const sorted = Array.from(map.entries()).sort((a, b) => b[1].expense - a[1].expense);
+
+  if (sorted.length <= limit) {
+    return {
+      labels: sorted.map(([key]) => key),
+      income: sorted.map(([, v]) => v.income),
+      expense: sorted.map(([, v]) => v.expense),
+    };
+  }
+
+  const top = sorted.slice(0, limit);
+  const rest = sorted.slice(limit);
+  const restTotal = rest.reduce((sum, [, v]) => sum + v.expense + v.income, 0);
+
   return {
-    labels: sorted.map(([key]) => key),
-    income: sorted.map(([, v]) => v.income),
-    expense: sorted.map(([, v]) => v.expense),
+    labels: [...top.map(([key]) => key), 'Lainnya'],
+    income: [...top.map(([, v]) => v.income), 0],
+    expense: [...top.map(([, v]) => v.expense), restTotal],
   };
 }
 

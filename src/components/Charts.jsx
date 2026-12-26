@@ -11,7 +11,7 @@ import {
   Legend,
   TimeScale,
 } from 'chart.js';
-import { Bar, Line, Pie } from 'react-chartjs-2';
+import { Bar, Line } from 'react-chartjs-2';
 import 'chartjs-adapter-date-fns';
 import {
   getMonthlyData,
@@ -33,6 +33,26 @@ ChartJS.register(
   TimeScale
 );
 
+const COLORS = {
+  teal: '#157A7A',
+  darkTeal: '#0B4352',
+  navy: '#0F1C38',
+  orange: '#FA932C',
+  income: '#157A7A',
+  expense: '#FA932C',
+};
+
+const chartPalette = [
+  '#157A7A',
+  '#FA932C',
+  '#0B4352',
+  '#0F1C38',
+  '#2AA8A8',
+  '#FBBF78',
+  '#0E5C6E',
+  '#1A2B4A',
+];
+
 const commonOptions = {
   responsive: true,
   maintainAspectRatio: false,
@@ -47,12 +67,12 @@ export function MonthlyChart({ transactions }) {
       {
         label: 'Pemasukan',
         data: income,
-        backgroundColor: 'rgba(34, 197, 94, 0.7)',
+        backgroundColor: `${COLORS.income}B3`,
       },
       {
         label: 'Pengeluaran',
         data: expense,
-        backgroundColor: 'rgba(239, 68, 68, 0.7)',
+        backgroundColor: `${COLORS.expense}B3`,
       },
     ],
   };
@@ -67,30 +87,33 @@ export function MonthlyChart({ transactions }) {
 }
 
 export function CategoryChart({ transactions }) {
-  const { labels, data: values } = getCategoryData(transactions);
+  const { labels, expense } = getCategoryData(transactions);
   const data = {
     labels,
     datasets: [
       {
-        data: values,
-        backgroundColor: [
-        '#22c55e',
-        '#ef4444',
-        '#3b82f6',
-        '#f59e0b',
-        '#8b5cf6',
-        '#ec4899',
-        '#14b8a6',
-        '#f97316',
-      ],
+        label: 'Pengeluaran',
+        data: expense,
+        backgroundColor: chartPalette,
       },
     ],
+  };
+  const options = {
+    ...commonOptions,
+    indexAxis: 'y',
+    plugins: {
+      ...commonOptions.plugins,
+      legend: { display: false },
+    },
+    scales: {
+      x: { beginAtZero: true },
+    },
   };
   return (
     <div className="card chart-card">
       <h2>Kategori Pengeluaran</h2>
       <div className="chart-wrapper">
-        <Pie data={data} options={commonOptions} />
+        <Bar data={data} options={options} />
       </div>
     </div>
   );
@@ -104,16 +127,16 @@ export function WeeklyChart({ transactions }) {
       {
         label: 'Pemasukan',
         data: income,
-        borderColor: '#22c55e',
-        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+        borderColor: COLORS.income,
+        backgroundColor: `${COLORS.income}33`,
         fill: true,
         tension: 0.3,
       },
       {
         label: 'Pengeluaran',
         data: expense,
-        borderColor: '#ef4444',
-        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+        borderColor: COLORS.expense,
+        backgroundColor: `${COLORS.expense}33`,
         fill: true,
         tension: 0.3,
       },
@@ -137,15 +160,15 @@ export function DailyChart({ transactions }) {
       {
         label: 'Pemasukan',
         data: income,
-        borderColor: '#22c55e',
-        backgroundColor: '#22c55e',
+        borderColor: COLORS.income,
+        backgroundColor: COLORS.income,
         pointRadius: 3,
       },
       {
         label: 'Pengeluaran',
         data: expense,
-        borderColor: '#ef4444',
-        backgroundColor: '#ef4444',
+        borderColor: COLORS.expense,
+        backgroundColor: COLORS.expense,
         pointRadius: 3,
       },
     ],

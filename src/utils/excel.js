@@ -19,6 +19,23 @@ export function parseExcelFile(file) {
   });
 }
 
+export function parseJSONFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const text = e.target.result;
+        const parsed = JSON.parse(text);
+        resolve(Array.isArray(parsed) ? parsed : []);
+      } catch (err) {
+        reject(err);
+      }
+    };
+    reader.onerror = reject;
+    reader.readAsText(file);
+  });
+}
+
 export function normalizeTransactions(rows) {
   return rows
     .map((row) => {
